@@ -1,0 +1,309 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SynthOS — Component Library</title>
+
+  <!-- 字体 -->
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=Syne:wght@400;700;800&family=Space+Mono:wght@400;700&family=DM+Sans:ital,opsz,wght@0,9..40,300;0,9..40,400;1,9..40,300&display=swap" rel="stylesheet">
+
+  <!-- 外部库 -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/d3/7.8.5/d3.min.js"></script>
+
+  <!-- 我们自己的样式文件 -->
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+<!-- 滚动进度条 -->
+<div id="progress-bar"></div>
+
+<!-- 自定义光标 -->
+<div id="c-dot"></div>
+<div id="c-ring"></div>
+<div id="c-trail"></div>
+
+<!-- Tooltip -->
+<div id="tooltip">
+  <div id="tt-name"></div>
+  <div id="tt-info"></div>
+</div>
+
+<!-- ── 顶部导航 ── -->
+<header class="catalog-header">
+  <div class="catalog-inner">
+    <div class="catalog-logo">SYNTHOS — COMPONENT LIBRARY</div>
+    <nav class="catalog-nav">
+      <a href="#comp-cursor" class="active">Cursor</a>
+      <a href="#comp-ticker">Ticker</a>
+      <a href="#comp-shader">Shader</a>
+      <a href="#comp-particle">Particle</a>
+      <a href="#comp-circuit">Circuit</a>
+      <a href="#comp-ode">ODE</a>
+      <a href="#comp-grn">GRN</a>
+      <a href="#comp-dataviz">DataViz</a>
+    </nav>
+  </div>
+</header>
+
+<!-- ════════════════════════════════════════════════════
+     COMPONENT 01 — CUSTOM CURSOR
+════════════════════════════════════════════════════ -->
+<section class="comp-section" id="comp-cursor">
+  <div class="sh rv">
+    <div class="sh-tag">Component 01 — cursor-component.js</div>
+    <h2>Custom Cursor</h2>
+    <p>三层光标系统：精准 dot + 惰性 ring + 拖尾 trail。纯 JS rAF 驱动，hover 状态通过 CSS :has() 切换。</p>
+  </div>
+  <div class="demo-cursor-preview rv rv1">
+    <button class="cursor-demo-btn a">Hover me</button>
+    <button class="cursor-demo-btn b">Or me</button>
+    <button class="cursor-demo-btn c">Or me!</button>
+  </div>
+  <div class="code-block rv rv2">
+    <pre><span class="cm">// ── cursor-component.js ──────────────────────────────</span>
+<span class="cm">// 封装成 class，调用 new CursorComponent() 即可初始化</span>
+
+<span class="kw">class</span> <span class="fn">CursorComponent</span> {
+  <span class="fn">constructor</span>() {
+    <span class="kw">this</span>.dot   = document.getElementById(<span class="str">'c-dot'</span>);
+    <span class="kw">this</span>.ring  = document.getElementById(<span class="str">'c-ring'</span>);
+    <span class="kw">this</span>.trail = document.getElementById(<span class="str">'c-trail'</span>);
+    <span class="kw">this</span>.mx = 0; <span class="kw">this</span>.my = 0;
+    <span class="kw">this</span>.<span class="fn">init</span>();
+  }
+  <span class="fn">animate</span>() {
+    <span class="kw">this</span>.rx += (<span class="kw">this</span>.mx - <span class="kw">this</span>.rx) * 0.1;  <span class="cm">// ring 惰性跟随</span>
+    <span class="kw">this</span>.tx += (<span class="kw">this</span>.mx - <span class="kw">this</span>.tx) * 0.06; <span class="cm">// trail 更慢</span>
+    requestAnimationFrame(() => <span class="kw">this</span>.<span class="fn">animate</span>());
+  }
+}</pre>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════
+     COMPONENT 02 — TICKER
+════════════════════════════════════════════════════ -->
+<section class="comp-section" id="comp-ticker">
+  <div class="sh rv">
+    <div class="sh-tag">Component 02 — ticker-component.js</div>
+    <h2>Infinite Scroll Ticker</h2>
+    <p>纯 CSS animation 无限滚动，内容复制两份实现无缝循环。hover 暂停，渐变遮罩营造边缘淡出效果。</p>
+  </div>
+  <div class="ticker-wrap rv rv1">
+    <div class="ticker" id="ticker-demo">
+      <span class="ticker-item">Golden Gate Assembly<span class="dot">◆</span></span>
+      <span class="ticker-item">E. coli MG1655<span class="dot">◆</span></span>
+      <span class="ticker-item">Hill Function Kinetics<span class="dot">◆</span></span>
+      <span class="ticker-item">Runge-Kutta 4th Order<span class="dot">◆</span></span>
+      <span class="ticker-item">sfGFP Reporter<span class="dot">◆</span></span>
+      <span class="ticker-item">Toggle Switch<span class="dot">◆</span></span>
+      <span class="ticker-item">Repressilator<span class="dot">◆</span></span>
+      <span class="ticker-item">CRISPR-dCas9<span class="dot">◆</span></span>
+      <span class="ticker-item">Quorum Sensing<span class="dot">◆</span></span>
+      <!-- 复制一遍实现无缝衔接 -->
+      <span class="ticker-item">Golden Gate Assembly<span class="dot">◆</span></span>
+      <span class="ticker-item">E. coli MG1655<span class="dot">◆</span></span>
+      <span class="ticker-item">Hill Function Kinetics<span class="dot">◆</span></span>
+      <span class="ticker-item">Runge-Kutta 4th Order<span class="dot">◆</span></span>
+      <span class="ticker-item">sfGFP Reporter<span class="dot">◆</span></span>
+      <span class="ticker-item">Toggle Switch<span class="dot">◆</span></span>
+      <span class="ticker-item">Repressilator<span class="dot">◆</span></span>
+      <span class="ticker-item">CRISPR-dCas9<span class="dot">◆</span></span>
+      <span class="ticker-item">Quorum Sensing<span class="dot">◆</span></span>
+    </div>
+  </div>
+  <div class="code-block rv rv2">
+    <pre><span class="cm">// ── ticker-component.js ──────────────────────────────</span>
+<span class="kw">class</span> <span class="fn">TickerComponent</span> {
+  <span class="fn">pause</span>()  { <span class="kw">this</span>.el.style.animationPlayState = <span class="str">'paused'</span>; }
+  <span class="fn">resume</span>() { <span class="kw">this</span>.el.style.animationPlayState = <span class="str">'running'</span>; }
+}</pre>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════
+     COMPONENT 03 — WEBGL SHADER
+════════════════════════════════════════════════════ -->
+<section class="comp-section" id="comp-shader">
+  <div class="sh rv">
+    <div class="sh-tag">Component 03 — shader-component.js</div>
+    <h2>WebGL Plasma Shader</h2>
+    <p>顶点着色器 + 片段着色器。FBM 噪声叠加 plasma field，DNA 螺旋 hint，时间 uniform 驱动动画。</p>
+  </div>
+  <div class="shader-demo rv rv1">
+    <canvas id="shader-canvas"></canvas>
+    <div class="shader-overlay">
+      <div class="shader-label">DESIGN LIFE AS CODE</div>
+      <div class="shader-sub">WebGL · GLSL · FBM Noise</div>
+    </div>
+  </div>
+  <div class="code-block rv rv2">
+    <pre><span class="cm">// ── shader-component.js ──────────────────────────────</span>
+<span class="cm">// new ShaderComponent('#shader-canvas')</span>
+<span class="kw">class</span> <span class="fn">ShaderComponent</span> {
+  <span class="fn">loop</span>() {
+    <span class="kw">this</span>.t += 0.016;
+    <span class="kw">this</span>.gl.uniform1f(<span class="kw">this</span>.uTime, <span class="kw">this</span>.t);
+    <span class="kw">this</span>.gl.drawArrays(<span class="kw">this</span>.gl.TRIANGLE_STRIP, 0, 4);
+    requestAnimationFrame(() => <span class="kw">this</span>.<span class="fn">loop</span>());
+  }
+}</pre>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════
+     COMPONENT 04 — PARTICLE CANVAS
+════════════════════════════════════════════════════ -->
+<section class="comp-section" id="comp-particle">
+  <div class="sh rv">
+    <div class="sh-tag">Component 04 — particle-component.js</div>
+    <h2>Particle Field</h2>
+    <p>Canvas 2D 粒子场。Verlet 积分，鼠标引力，粒子间连线，颜色随速度映射。</p>
+  </div>
+  <div class="particle-demo rv rv1">
+    <canvas id="particle-canvas"></canvas>
+  </div>
+  <div class="code-block rv rv2">
+    <pre><span class="cm">// ── particle-component.js ────────────────────────────</span>
+<span class="cm">// new ParticleComponent('#particle-canvas', { count, linkDist })</span>
+<span class="kw">class</span> <span class="fn">ParticleComponent</span> {
+  <span class="fn">loop</span>() {
+    <span class="kw">this</span>.<span class="fn">update</span>(); <span class="cm">// Verlet积分 + 边界反弹 + 鼠标斥力</span>
+    <span class="kw">this</span>.<span class="fn">draw</span>();   <span class="cm">// 清屏 → 连线 → 粒子点</span>
+    requestAnimationFrame(() => <span class="kw">this</span>.<span class="fn">loop</span>());
+  }
+}</pre>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════
+     COMPONENT 05 — GENE CIRCUIT
+════════════════════════════════════════════════════ -->
+<section class="comp-section" id="comp-circuit">
+  <div class="sh rv">
+    <div class="sh-tag">Component 05 — circuit-component.js</div>
+    <h2>Interactive Gene Circuit</h2>
+    <p>Canvas 动态绘制基因线路图。三种信号模式（ACTIVE / SILENT / PULSE），动画流动脉冲，Conic 渐变边框。</p>
+  </div>
+  <div class="circuit-shell rv rv1">
+    <div class="circuit-inner">
+      <div class="circuit-head">
+        <div class="circuit-title">circuit_v3.bio — toggle_switch_type_II</div>
+        <div class="c-btns">
+          <button class="c-btn c-btn-on active"  id="cbtn-on"    onclick="CircuitComponent.setMode('on',this)">● ACTIVE</button>
+          <button class="c-btn c-btn-off"         id="cbtn-off"   onclick="CircuitComponent.setMode('off',this)">○ SILENT</button>
+          <button class="c-btn c-btn-pulse"       id="cbtn-pulse" onclick="CircuitComponent.setMode('pulse',this)">◆ PULSE</button>
+        </div>
+      </div>
+      <div id="c-svg-wrap"></div>
+      <div class="c-info" id="c-info">
+        <strong>ACTIVE</strong> — Signal: Inducer → Promoter (activated) → RBS → CDS (translating) → Terminator → Protein detected.
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════
+     COMPONENT 06 — ODE SIMULATOR
+════════════════════════════════════════════════════ -->
+<section class="comp-section" id="comp-ode">
+  <div class="sh rv">
+    <div class="sh-tag">Component 06 — ode-simulator-component.js</div>
+    <h2>ODE Gene Expression Simulator</h2>
+    <p>4 阶 Runge-Kutta 数值积分，Hill 函数动力学，600 步实时参数更新，Canvas 绘图。</p>
+  </div>
+  <div class="ode-grid rv rv1">
+    <div class="ode-panel">
+      <div class="ode-panel-title">Parameters</div>
+      <div class="prm">
+        <div class="prm-lbl"><span class="prm-name">α — Transcription Rate</span><span class="prm-val" id="v-a">5.0</span></div>
+        <input type="range" id="s-a" min="0.5" max="15" step="0.1" value="5">
+      </div>
+      <div class="prm">
+        <div class="prm-lbl"><span class="prm-name">β — Degradation Rate</span><span class="prm-val" id="v-b">0.50</span></div>
+        <input type="range" id="s-b" min="0.05" max="2" step="0.05" value="0.5">
+      </div>
+      <div class="prm">
+        <div class="prm-lbl"><span class="prm-name">n — Hill Coefficient</span><span class="prm-val" id="v-n">2.0</span></div>
+        <input type="range" id="s-n" min="1" max="6" step="0.1" value="2">
+      </div>
+      <div class="prm">
+        <div class="prm-lbl"><span class="prm-name">K — Half-Saturation</span><span class="prm-val" id="v-k">2.0</span></div>
+        <input type="range" id="s-k" min="0.1" max="8" step="0.1" value="2">
+      </div>
+      <div class="prm">
+        <div class="prm-lbl"><span class="prm-name">[I] — Inducer Conc.</span><span class="prm-val" id="v-i">5.0</span></div>
+        <input type="range" id="s-i" min="0" max="15" step="0.1" value="5">
+      </div>
+      <div class="ss-block">
+        <div class="ss-lbl">Steady-State [P]</div>
+        <div class="ss-num" id="ss-num">—</div>
+        <div class="ss-eq">SS = α · Hⁿ(I) / β</div>
+      </div>
+    </div>
+    <div class="ode-chart">
+      <canvas id="sim-canvas" height="320"></canvas>
+      <div class="ode-eq">dP/dt = α·[I]ⁿ/(Kⁿ+[I]ⁿ) − β·P &nbsp;|&nbsp; RK4</div>
+    </div>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════
+     COMPONENT 07 — GRN FORCE GRAPH
+════════════════════════════════════════════════════ -->
+<section class="comp-section" id="comp-grn">
+  <div class="sh rv">
+    <div class="sh-tag">Component 07 — grn-component.js</div>
+    <h2>Gene Regulatory Network</h2>
+    <p>D3 forceSimulation 力导向图。14 节点，18 边，箭头 marker，脉冲动画，drag 交互，hover tooltip。</p>
+  </div>
+  <div class="grn-shell rv rv1">
+    <div class="grn-head">
+      <div class="grn-title">grn_topology.json — 14 nodes · 18 edges · force-directed layout</div>
+      <div class="grn-legend">
+        <div class="leg-item"><div class="leg-dot" style="background:var(--cyan)"></div>Activation</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--mag)"></div>Repression</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--blue)"></div>TF</div>
+        <div class="leg-item"><div class="leg-dot" style="background:var(--acid)"></div>Reporter</div>
+      </div>
+    </div>
+    <svg id="grn-svg"></svg>
+  </div>
+</section>
+
+<!-- ════════════════════════════════════════════════════
+     COMPONENT 08 — DATA VIZ
+════════════════════════════════════════════════════ -->
+<section class="comp-section" id="comp-dataviz">
+  <div class="sh rv">
+    <div class="sh-tag">Component 08 — dataviz-component.js</div>
+    <h2>Animated Data Visualization</h2>
+    <p>Canvas 2D 折线图，带入场动画，渐变填充，数据点高亮，IntersectionObserver 触发，Tab 切换。</p>
+  </div>
+  <div class="rv rv1">
+    <div class="viz-tabs">
+      <button class="viz-tab active" onclick="DataVizComponent.switch(0,this)">GFP Fluorescence</button>
+      <button class="viz-tab" onclick="DataVizComponent.switch(1,this)">Growth Curve</button>
+      <button class="viz-tab" onclick="DataVizComponent.switch(2,this)">Dose-Response</button>
+      <button class="viz-tab" onclick="DataVizComponent.switch(3,this)">Repressilator</button>
+    </div>
+    <div class="viz-shell">
+      <canvas id="data-canvas" height="300"></canvas>
+    </div>
+  </div>
+</section>
+
+<!-- Footer -->
+<footer class="site-footer">
+  <div class="f-l">SynthOS Component Library — iGEM 2025 Practice</div>
+  <div class="f-r">8 Components · HTML / CSS / JS · No Framework</div>
+</footer>
+
+<!-- 我们自己的脚本文件，放在 body 末尾确保 DOM 已加载 -->
+<script src="script.js"></script>
+
+</body>
+</html>

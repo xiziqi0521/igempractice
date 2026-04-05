@@ -1,0 +1,792 @@
+/* ════════════════════════════════════════════════════════
+   DESIGN TOKENS — 全局 CSS 变量，所有组件共用
+   修改这里的值，整站颜色/字体同步更新
+════════════════════════════════════════════════════════ */
+@property --glow-angle { syntax: '<angle>'; inherits: false; initial-value: 0deg; }
+
+:root {
+  /* 颜色 */
+  --ink:    #03060f;
+  --ink2:   #080e1f;
+  --paper:  #edf0f7;
+  --cyan:   #00ffe0;
+  --acid:   #c6ff47;
+  --mag:    #ff2b6d;
+  --blue:   #3d5aff;
+  --dim:    #5a6a88;
+  --border: rgba(255, 255, 255, 0.06);
+
+  /* 字体 */
+  --ff-disp: 'Bebas Neue', sans-serif;
+  --ff-sub:  'Syne', sans-serif;
+  --ff-mono: 'Space Mono', monospace;
+  --ff-body: 'DM Sans', sans-serif;
+}
+
+/* ════════════════════════════════════════════════════════
+   RESET & BASE
+════════════════════════════════════════════════════════ */
+*, *::before, *::after {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  scroll-behavior: smooth;
+}
+
+body {
+  background: var(--ink);
+  color: var(--paper);
+  font-family: var(--ff-body);
+  overflow-x: hidden;
+  cursor: none;
+}
+
+::selection {
+  background: rgba(0, 255, 224, 0.2);
+  color: var(--cyan);
+}
+
+/* ════════════════════════════════════════════════════════
+   SCROLL PROGRESS BAR
+   CSS scroll-driven animation，不需要任何 JS
+════════════════════════════════════════════════════════ */
+#progress-bar {
+  position: fixed;
+  top: 0; left: 0;
+  height: 2px;
+  z-index: 9999;
+  background: linear-gradient(90deg, var(--cyan), var(--blue), var(--mag));
+  transform-origin: left;
+  transform: scaleX(0);
+  animation: progressScroll linear;
+  animation-timeline: scroll();
+}
+
+@keyframes progressScroll {
+  to { transform: scaleX(1); }
+}
+
+/* ════════════════════════════════════════════════════════
+   CUSTOM CURSOR
+   三个层叠的圆形，JS 负责位置，CSS 负责外观和过渡
+════════════════════════════════════════════════════════ */
+#c-dot, #c-ring, #c-trail {
+  position: fixed;
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 9999;
+  transform: translate(-50%, -50%);
+  will-change: left, top;
+}
+
+#c-dot {
+  width: 8px; height: 8px;
+  background: var(--cyan);
+  mix-blend-mode: exclusion;
+  transition: transform .1s, width .25s, height .25s;
+}
+
+#c-ring {
+  width: 32px; height: 32px;
+  border: 1px solid rgba(0, 255, 224, .35);
+  transition: transform .06s linear, border-color .3s;
+}
+
+#c-trail {
+  width: 80px; height: 80px;
+  background: radial-gradient(circle, rgba(0, 255, 224, .06), transparent 70%);
+  transition: transform .18s ease;
+}
+
+/* hover 时光标变大变色 — 纯 CSS :has() 实现 */
+body:has(a:hover, button:hover) #c-dot {
+  width: 18px; height: 18px;
+  background: var(--acid);
+}
+
+body:has(a:hover, button:hover) #c-ring {
+  border-color: rgba(198, 255, 71, .6);
+  transform: translate(-50%, -50%) scale(1.4);
+}
+
+/* ════════════════════════════════════════════════════════
+   TOOLTIP
+════════════════════════════════════════════════════════ */
+#tooltip {
+  position: fixed;
+  z-index: 9998;
+  pointer-events: none;
+  background: rgba(3, 6, 15, .95);
+  border: 1px solid rgba(0, 255, 224, .3);
+  border-radius: 8px;
+  padding: 12px 16px;
+  font-family: var(--ff-mono);
+  font-size: .65em;
+  color: var(--paper);
+  opacity: 0;
+  transition: opacity .18s;
+  backdrop-filter: blur(12px);
+  max-width: 200px;
+}
+
+#tt-name { color: var(--cyan); font-weight: 700; margin-bottom: 5px; font-size: 1.05em; }
+#tt-info { color: var(--dim); line-height: 1.7; }
+
+/* ════════════════════════════════════════════════════════
+   CATALOG HEADER — 顶部粘性导航
+════════════════════════════════════════════════════════ */
+.catalog-header {
+  position: sticky;
+  top: 0;
+  z-index: 500;
+  background: rgba(3, 6, 15, .95);
+  backdrop-filter: blur(24px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 52px;
+}
+
+.catalog-inner {
+  max-width: 1400px;
+  margin: 0 auto;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  height: 60px;
+}
+
+.catalog-logo {
+  font-family: var(--ff-disp);
+  font-size: 1.2em;
+  letter-spacing: .12em;
+  background: linear-gradient(90deg, var(--cyan), var(--acid));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.catalog-nav {
+  display: flex;
+  gap: 4px;
+}
+
+.catalog-nav a {
+  font-family: var(--ff-mono);
+  font-size: .58em;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+  color: var(--dim);
+  text-decoration: none;
+  padding: 6px 14px;
+  border-radius: 3px;
+  cursor: none;
+  transition: all .3s;
+  border: 1px solid transparent;
+}
+
+.catalog-nav a:hover {
+  color: var(--cyan);
+  border-color: rgba(0, 255, 224, .2);
+}
+
+.catalog-nav a.active {
+  color: var(--cyan);
+  background: rgba(0, 255, 224, .07);
+  border-color: rgba(0, 255, 224, .25);
+}
+
+/* ════════════════════════════════════════════════════════
+   SECTION SCAFFOLD — 每个组件区块的通用容器
+════════════════════════════════════════════════════════ */
+.comp-section {
+  max-width: 1300px;
+  margin: 0 auto;
+  padding: 100px 52px;
+  border-bottom: 1px solid var(--border);
+}
+
+.comp-section:last-of-type {
+  border-bottom: none;
+}
+
+/* ── Section 标题 ── */
+.sh {
+  margin-bottom: 52px;
+}
+
+.sh-tag {
+  font-family: var(--ff-mono);
+  font-size: .62em;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--cyan);
+  margin-bottom: 16px;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+/* // 前缀通过伪元素自动添加 */
+.sh-tag::before {
+  content: '//';
+  color: var(--blue);
+  font-size: 1.1em;
+}
+
+.sh h2 {
+  font-family: var(--ff-disp);
+  font-size: clamp(2.2em, 4vw, 3.8em);
+  letter-spacing: .06em;
+  line-height: .95;
+  margin-bottom: 12px;
+}
+
+.sh p {
+  color: var(--dim);
+  font-size: .9em;
+  line-height: 1.75;
+  max-width: 520px;
+  font-weight: 300;
+}
+
+/* ── Scroll Reveal 动画 ── */
+.rv {
+  opacity: 0;
+  transform: translateY(44px);
+  transition: opacity .9s cubic-bezier(.16, 1, .3, 1),
+              transform .9s cubic-bezier(.16, 1, .3, 1);
+}
+
+.rv.vis { opacity: 1; transform: translateY(0); }
+
+/* 延迟梯度 */
+.rv1 { transition-delay: .1s; }
+.rv2 { transition-delay: .22s; }
+.rv3 { transition-delay: .34s; }
+
+/* ════════════════════════════════════════════════════════
+   COMPONENT 01 — CURSOR DEMO
+════════════════════════════════════════════════════ */
+.demo-cursor-preview {
+  height: 200px;
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(8, 14, 31, .6);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 24px;
+  position: relative;
+  overflow: hidden;
+}
+
+.demo-cursor-preview::before {
+  content: '移动鼠标查看光标效果';
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  font-family: var(--ff-mono);
+  font-size: .6em;
+  color: var(--dim);
+  white-space: nowrap;
+  letter-spacing: .1em;
+}
+
+.cursor-demo-btn {
+  font-family: var(--ff-mono);
+  font-size: .65em;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: 10px 22px;
+  cursor: none;
+  border-radius: 3px;
+  transition: all .3s;
+}
+
+.cursor-demo-btn.a { background: rgba(0,255,224,.1); color: var(--cyan); border: 1px solid rgba(0,255,224,.3); }
+.cursor-demo-btn.b { background: rgba(198,255,71,.1); color: var(--acid); border: 1px solid rgba(198,255,71,.3); }
+.cursor-demo-btn.c { background: rgba(255,43,109,.1); color: var(--mag);  border: 1px solid rgba(255,43,109,.3); }
+
+/* ════════════════════════════════════════════════════════
+   COMPONENT 02 — TICKER
+════════════════════════════════════════════════════ */
+.ticker-wrap {
+  overflow: hidden;
+  border-top: 1px solid var(--border);
+  border-bottom: 1px solid var(--border);
+  background: rgba(0, 255, 224, .03);
+  padding: 12px 0;
+  position: relative;
+}
+
+/* 左右渐变遮罩 */
+.ticker-wrap::before,
+.ticker-wrap::after {
+  content: '';
+  position: absolute;
+  top: 0; bottom: 0;
+  width: 120px;
+  z-index: 2;
+  pointer-events: none;
+}
+
+.ticker-wrap::before { left: 0;  background: linear-gradient(90deg,  var(--ink), transparent); }
+.ticker-wrap::after  { right: 0; background: linear-gradient(-90deg, var(--ink), transparent); }
+
+.ticker {
+  display: flex;
+  white-space: nowrap;
+  animation: ticker 30s linear infinite;
+}
+
+/* hover 时暂停 */
+.ticker:hover { animation-play-state: paused; }
+
+.ticker-item {
+  font-family: var(--ff-mono);
+  font-size: .65em;
+  letter-spacing: .15em;
+  text-transform: uppercase;
+  color: var(--dim);
+  padding: 0 48px;
+}
+
+.ticker-item .dot {
+  color: var(--cyan);
+  margin: 0 8px;
+}
+
+@keyframes ticker {
+  from { transform: translateX(0); }
+  to   { transform: translateX(-50%); }
+}
+
+/* ════════════════════════════════════════════════════════
+   COMPONENT 03 — WEBGL SHADER
+════════════════════════════════════════════════════ */
+.shader-demo {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  height: 320px;
+}
+
+#shader-canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+
+.shader-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: column;
+  gap: 12px;
+}
+
+.shader-label {
+  font-family: var(--ff-disp);
+  font-size: 2.5em;
+  letter-spacing: .1em;
+  background: linear-gradient(135deg, var(--cyan), var(--acid));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+
+.shader-sub {
+  font-family: var(--ff-mono);
+  font-size: .62em;
+  letter-spacing: .22em;
+  color: rgba(255, 255, 255, .35);
+  text-transform: uppercase;
+}
+
+/* ════════════════════════════════════════════════════════
+   COMPONENT 04 — PARTICLE CANVAS
+════════════════════════════════════════════════════ */
+.particle-demo {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  position: relative;
+  height: 360px;
+  background: rgba(3, 6, 15, .9);
+}
+
+#particle-canvas {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+/* ════════════════════════════════════════════════════════
+   COMPONENT 05 — GENE CIRCUIT
+════════════════════════════════════════════════════ */
+.circuit-shell {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+  background: rgba(8, 14, 31, .7);
+  position: relative;
+}
+
+/* 旋转的 conic 渐变边框 */
+.circuit-shell::before {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: 12px;
+  z-index: 0;
+  background: conic-gradient(
+    from var(--glow-angle),
+    transparent 70%,
+    rgba(0, 255, 224, .5) 80%,
+    transparent 90%
+  );
+  animation: glowSpin 4s linear infinite;
+  -webkit-mask: linear-gradient(#fff 0 0) content-box, linear-gradient(#fff 0 0);
+  -webkit-mask-composite: destination-out;
+  mask-composite: exclude;
+  padding: 1px;
+}
+
+@keyframes glowSpin {
+  to { --glow-angle: 360deg; }
+}
+
+.circuit-inner  { position: relative; z-index: 1; }
+
+.circuit-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, .02);
+}
+
+.circuit-title {
+  font-family: var(--ff-mono);
+  font-size: .68em;
+  letter-spacing: .1em;
+  color: var(--dim);
+}
+
+.c-btns { display: flex; gap: 8px; }
+
+.c-btn {
+  font-family: var(--ff-mono);
+  font-size: .58em;
+  letter-spacing: .08em;
+  text-transform: uppercase;
+  padding: 5px 12px;
+  border-radius: 3px;
+  cursor: none;
+  border: none;
+  transition: all .3s;
+}
+
+.c-btn-on    { background: rgba(0,255,224,.12); color: var(--cyan); border: 1px solid rgba(0,255,224,.25); }
+.c-btn-off   { background: rgba(255,43,109,.08); color: var(--mag);  border: 1px solid rgba(255,43,109,.2); }
+.c-btn-pulse { background: rgba(198,255,71,.08); color: var(--acid); border: 1px solid rgba(198,255,71,.2); }
+
+.c-btn.active {
+  filter: brightness(1.6);
+  box-shadow: 0 0 18px currentColor;
+}
+
+#c-svg-wrap { width: 100%; }
+
+.c-info {
+  padding: 12px 22px;
+  border-top: 1px solid var(--border);
+  font-family: var(--ff-mono);
+  font-size: .68em;
+  color: var(--dim);
+  line-height: 1.65;
+  min-height: 52px;
+}
+
+.c-info strong { color: var(--cyan); }
+
+/* ════════════════════════════════════════════════════════
+   COMPONENT 06 — ODE SIMULATOR
+════════════════════════════════════════════════════ */
+.ode-grid {
+  display: grid;
+  grid-template-columns: 260px 1fr;
+  gap: 1px;
+  background: var(--border);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  overflow: hidden;
+}
+
+.ode-panel {
+  background: rgba(8, 14, 31, .8);
+  padding: 28px 24px;
+}
+
+.ode-panel-title {
+  font-family: var(--ff-mono);
+  font-size: .6em;
+  letter-spacing: .22em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-bottom: 24px;
+  padding-bottom: 14px;
+  border-bottom: 1px solid var(--border);
+}
+
+.prm { margin-bottom: 18px; }
+
+.prm-lbl {
+  display: flex;
+  justify-content: space-between;
+  font-family: var(--ff-mono);
+  font-size: .65em;
+  margin-bottom: 8px;
+}
+
+.prm-name { color: var(--dim); }
+.prm-val  { color: var(--cyan); font-weight: 700; }
+
+/* 自定义 range 滑块，渐变填充表示当前值 */
+input[type=range] {
+  width: 100%;
+  -webkit-appearance: none;
+  height: 3px;
+  border-radius: 1.5px;
+  outline: none;
+  cursor: none;
+  background: linear-gradient(
+    90deg,
+    var(--cyan) 0%,
+    var(--cyan) var(--range-fill, 50%),
+    rgba(255,255,255,.1) var(--range-fill, 50%)
+  );
+}
+
+input[type=range]::-webkit-slider-thumb {
+  -webkit-appearance: none;
+  width: 14px; height: 14px;
+  border-radius: 50%;
+  background: var(--ink);
+  border: 2px solid var(--cyan);
+  cursor: none;
+  box-shadow: 0 0 10px rgba(0, 255, 224, .5);
+  transition: transform .2s, box-shadow .2s;
+}
+
+input[type=range]::-webkit-slider-thumb:hover {
+  transform: scale(1.4);
+  box-shadow: 0 0 20px rgba(0, 255, 224, .7);
+}
+
+.ss-block {
+  margin-top: 22px;
+  padding-top: 18px;
+  border-top: 1px solid var(--border);
+}
+
+.ss-lbl {
+  font-family: var(--ff-mono);
+  font-size: .58em;
+  letter-spacing: .18em;
+  text-transform: uppercase;
+  color: var(--dim);
+  margin-bottom: 8px;
+}
+
+.ss-num {
+  font-family: var(--ff-disp);
+  font-size: 2.8em;
+  color: var(--cyan);
+  line-height: 1;
+  letter-spacing: .05em;
+}
+
+.ss-eq {
+  font-family: var(--ff-mono);
+  font-size: .58em;
+  color: var(--dim);
+  margin-top: 4px;
+}
+
+.ode-chart {
+  background: rgba(3, 6, 15, .9);
+  padding: 28px;
+  position: relative;
+}
+
+.ode-eq {
+  position: absolute;
+  bottom: 10px; right: 16px;
+  font-family: var(--ff-mono);
+  font-size: .58em;
+  color: rgba(255,255,255,.1);
+}
+
+#sim-canvas { display: block; width: 100%; }
+
+/* ════════════════════════════════════════════════════════
+   COMPONENT 07 — GRN FORCE GRAPH
+════════════════════════════════════════════════════ */
+.grn-shell {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(3, 6, 15, .8);
+  overflow: hidden;
+}
+
+.grn-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 14px 22px;
+  border-bottom: 1px solid var(--border);
+  background: rgba(255, 255, 255, .02);
+}
+
+.grn-title {
+  font-family: var(--ff-mono);
+  font-size: .68em;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  color: var(--dim);
+}
+
+.grn-legend { display: flex; gap: 20px; }
+
+.leg-item {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-family: var(--ff-mono);
+  font-size: .58em;
+  color: var(--dim);
+}
+
+.leg-dot { width: 7px; height: 7px; border-radius: 50%; }
+
+#grn-svg { width: 100%; height: 440px; }
+
+/* ════════════════════════════════════════════════════════
+   COMPONENT 08 — DATA VIZ
+════════════════════════════════════════════════════ */
+.viz-tabs {
+  display: flex;
+  gap: 4px;
+  margin-bottom: 20px;
+  flex-wrap: wrap;
+}
+
+.viz-tab {
+  font-family: var(--ff-mono);
+  font-size: .62em;
+  letter-spacing: .1em;
+  text-transform: uppercase;
+  padding: 7px 16px;
+  border: 1px solid var(--border);
+  border-radius: 3px;
+  background: transparent;
+  color: var(--dim);
+  cursor: none;
+  transition: all .3s;
+  /* 切角效果 */
+  clip-path: polygon(0 0, calc(100% - 6px) 0, 100% 6px, 100% 100%, 6px 100%, 0 calc(100% - 6px));
+}
+
+.viz-tab.active {
+  background: rgba(0, 255, 224, .1);
+  border-color: rgba(0, 255, 224, .4);
+  color: var(--cyan);
+}
+
+.viz-tab:hover {
+  border-color: rgba(255, 255, 255, .2);
+  color: var(--paper);
+}
+
+.viz-shell {
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  background: rgba(3, 6, 15, .8);
+  padding: 28px;
+}
+
+#data-canvas { display: block; width: 100%; }
+
+/* ════════════════════════════════════════════════════════
+   CODE BLOCK — 展示封装示例代码
+════════════════════════════════════════════════════════ */
+.code-block {
+  background: rgba(0, 255, 224, .04);
+  border: 1px solid rgba(0, 255, 224, .12);
+  border-radius: 8px;
+  padding: 24px 28px;
+  margin-top: 28px;
+  position: relative;
+  overflow: hidden;
+}
+
+.code-block::before {
+  content: '封装示例';
+  position: absolute;
+  top: 10px; right: 14px;
+  font-family: var(--ff-mono);
+  font-size: .55em;
+  letter-spacing: .2em;
+  text-transform: uppercase;
+  color: rgba(0, 255, 224, .3);
+}
+
+.code-block pre {
+  font-family: var(--ff-mono);
+  font-size: .75em;
+  line-height: 1.8;
+  color: rgba(237, 240, 247, .7);
+  overflow-x: auto;
+  white-space: pre;
+}
+
+/* 语法高亮色 */
+.code-block .kw  { color: var(--mag); }
+.code-block .fn  { color: var(--cyan); }
+.code-block .str { color: var(--acid); }
+.code-block .cm  { color: var(--dim); }
+
+/* ════════════════════════════════════════════════════════
+   FOOTER
+════════════════════════════════════════════════════════ */
+.site-footer {
+  border-top: 1px solid var(--border);
+  padding: 32px 52px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  max-width: 1300px;
+  margin: 0 auto;
+}
+
+.f-l { font-family: var(--ff-mono); font-size: .62em; color: var(--dim); }
+.f-r { font-family: var(--ff-mono); font-size: .58em; color: rgba(255,255,255,.12); }
+
+/* ════════════════════════════════════════════════════════
+   RESPONSIVE
+════════════════════════════════════════════════════════ */
+@media (max-width: 900px) {
+  .catalog-header  { padding: 0 20px; }
+  .comp-section    { padding: 80px 20px; }
+  .ode-grid        { grid-template-columns: 1fr; }
+  .catalog-nav a   { padding: 6px 8px; }
+  .site-footer     { flex-direction: column; gap: 12px; text-align: center; padding: 24px 20px; }
+}
